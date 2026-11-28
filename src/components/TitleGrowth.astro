@@ -1,0 +1,19 @@
+---
+import { titleGrowthParts } from '../lib/title-growth.mjs';
+interface Props { text: string; }
+const { text } = Astro.props;
+const parts = titleGrowthParts(text);
+---
+<span class="title-growth" aria-hidden="true">{parts.map(part => part.kind === 'break' ? <br /> : part.kind === 'space' ? part.text : <span class="title-word">{part.glyphs.map(glyph => <span class="title-glyph" style={`--title-delay:${glyph.delay}ms`}>{glyph.text}</span>)}</span>)}</span>
+<style>
+  /* A fixed reveal window keeps glyphs upright: no folding, scaling or perspective. */
+  .title-word { display: inline-block; width: max-content; max-width: 100%; vertical-align: baseline; clip-path: inset(-.1em -.08em); }
+  .title-glyph { display: inline-block; }
+  @media (prefers-reduced-motion: no-preference) {
+    .title-glyph { animation: title-glyph-grow 1150ms cubic-bezier(.22,.61,.36,1) var(--title-delay,0ms) 1 backwards; }
+  }
+  @keyframes title-glyph-grow {
+    from { transform: translateY(110%); }
+    to { transform: none; }
+  }
+</style>

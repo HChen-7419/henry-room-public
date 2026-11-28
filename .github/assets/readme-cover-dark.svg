@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" fill="none" role="img" aria-labelledby="title description">
+  <title id="title">Henry's Room</title>
+  <desc id="description">Public source edition of Henry's Room, with an orbital drawing on a night background.</desc>
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1280" y2="420" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#08080A"/>
+      <stop offset="1" stop-color="#161A22"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="850" y1="80" x2="1190" y2="350" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1E2837"/>
+      <stop offset="1" stop-color="#283649"/>
+    </linearGradient>
+    <clipPath id="clip"><rect width="1280" height="420" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#clip)">
+    <rect width="1280" height="420" fill="url(#paper)"/>
+    <path d="M80 84H1200M80 332H1200" stroke="#303D34"/>
+    <rect x="852" y="102" width="348" height="230" rx="28" fill="url(#panel)"/>
+    <path d="M1032 102V332M852 219H1200" stroke="#526E5E" stroke-opacity=".65"/>
+    <circle cx="1032" cy="219" r="152" stroke="#628673" stroke-opacity=".55"/>
+    <circle cx="1032" cy="219" r="108" stroke="#668B77" stroke-opacity=".8"/>
+    <circle cx="1032" cy="219" r="63" stroke="#496452"/>
+    <circle cx="1155" cy="130" r="5" fill="#B5DCC8"/>
+    <circle cx="924" cy="219" r="3" fill="#8CB39E"/>
+    <path d="M1017 219H1047M1032 204V234" stroke="#97BBA5" stroke-width="1.2"/>
+    <g fill="#EBEEE9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+      <text x="80" y="58" font-size="22" font-weight="650" letter-spacing="-.7">Henry<tspan fill="#91B6ED">。</tspan></text>
+      <text x="80" y="135" fill="#A1AFC2" font-size="13" font-weight="600">Public source edition</text>
+      <text x="75" y="228" font-size="80" font-weight="600" letter-spacing="-4">Henry's Room</text>
+      <text x="80" y="274" fill="#A4B7AA" font-size="18" letter-spacing="-.15">A quiet place for ideas, experiments and progress.</text>
+    </g>
+    <g fill="#829B8B" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="10" letter-spacing="1.6">
+      <text x="80" y="366">STATIC-FIRST / BUILT TO KEEP EVOLVING</text>
+      <text x="1200" y="58" text-anchor="end">WRITE / READ / REFINE</text>
+      <text x="1200" y="366" text-anchor="end">HENRY'S ROOM</text>
+    </g>
+  </g>
+</svg>

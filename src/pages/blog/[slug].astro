@@ -1,0 +1,174 @@
+---
+import TitleGrowth from '../../components/TitleGrowth.astro';
+import Base from '../../layouts/Base.astro';
+import { getAllPosts, getRelated, formatDate, readingMinutesBody, countCharsBody } from '../../lib/posts';
+import { render } from 'astro:content';
+import PrevNext from '../../components/PrevNext.astro';
+import RelatedPosts from '../../components/RelatedPosts.astro';
+import ArticleCover from '../../components/ArticleCover.astro';
+import { SITE } from '../../data/site';
+import articleStyles from '../../styles/article.css?url&no-inline';
+
+export async function getStaticPaths() {
+  const posts = await getAllPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const all = await getAllPosts();
+const idx = all.findIndex((p) => p.id === post.id);
+const prev = idx < all.length - 1 ? all[idx + 1] : undefined;
+const next = idx > 0 ? all[idx - 1] : undefined;
+const related = await getRelated(post, 3);
+const body = post.body || '';
+const mins = readingMinutesBody(body);
+const chars = countCharsBody(body);
+const iso = post.data.pubDate.toISOString();
+const modifiedIso = (post.data.updatedDate || post.data.pubDate).toISOString();
+const articleUrl = `${SITE.url}/blog/${post.id}/`;
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  image: `${SITE.url}/cover.png`,
+  url: articleUrl,
+  datePublished: iso,
+  dateModified: modifiedIso,
+  inLanguage: 'zh-CN',
+  articleSection: post.data.category,
+  keywords: post.data.tags.join(', '),
+  timeRequired: `PT${mins}M`,
+  isAccessibleForFree: true,
+  author: {
+    '@type': 'Person',
+    name: SITE.author,
+    url: `${SITE.url}/about/`,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE.title,
+    url: `${SITE.url}/`,
+  },
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': articleUrl,
+  },
+}).replace(/</g, '\\u003c');
+const tocItems = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  type="article"
+  canonical={articleUrl}
+  publishedTime={iso}
+  modifiedTime={modifiedIso}
+  articleSection={post.data.category}
+  articleTags={post.data.tags}
+  hideProgress
+>
+  <link slot="head" rel="stylesheet" href={articleStyles} />
+  <script is:inline type="application/ld+json" slot="head" set:html={jsonLd} />
+
+  <div class="article-page">
+    <div class="container">
+      <div class="post-hero editorial-post-hero">
+        <div class="post-hero-copy">
+          <a href="/" class="back">‹ 返回首页</a>
+          <span class="tag">{post.data.category}</span>
+          <h1 class:list={['post-title', { 'is-long': post.data.title.length > 20, 'is-very-long': post.data.title.length > 30 }]} aria-label={post.data.title}><TitleGrowth text={post.data.title} /></h1>
+          <p class="lead">{post.data.description}</p>
+          <p class="meta">
+            <span>{formatDate(post.data.pubDate)}</span>
+            <span>·</span>
+            <span>{mins} 分钟阅读</span>
+          </p>
+        </div>
+        <ArticleCover post={post} index={Math.max(0, idx)} variant="hero" class="post-hero-art" />
+      </div>
+    </div>
+
+    <div class="post-layout">
+      <div class="post-main">
+        <article class="article">
+              {tocItems.length > 1 && (
+                <details class="toc-box article-inline-toc">
+                  <summary>文章目录<span aria-hidden="true">{tocItems.length} 项<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m5 7.5 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" /></svg></span></summary>
+                  <div class="article-toc-viewport">
+                  <span class="article-toc-indicator" aria-hidden="true"></span>
+                  <ol class="article-toc-links" data-article-toc>
+                  {tocItems.map((h) => (
+                    <li class:list={['article-toc-item', { 'is-subheading': h.depth === 3 }]}>
+                      <a class:list={['article-toc-link', { l2: h.depth === 3 }]} href={`#${h.slug}`}>{h.text}</a>
+                    </li>
+                  ))}
+                  </ol>
+                  </div>
+                </details>
+              )}
+              <div class="prose">
+                <Content />
+              </div>
+        </article>
+
+        <div class="share-bar">
+          <span>分享：</span>
+          <button class="share-btn" data-share="copy">复制链接</button>
+          <button class="share-btn bookmark-btn" data-bookmark={post.id} data-title={post.data.title} data-category={post.data.category} data-date={formatDate(post.data.pubDate)} data-description={post.data.description} disabled>稍后阅读</button>
+        </div>
+
+        <div class="post-signoff">
+          <span class="signoff-mark">H</span>
+          <div>
+            <strong>{SITE.author}</strong>
+            <p>记录技术实践、设计观察与生活里的慢思考。</p>
+          </div>
+          <a href="/about/">关于作者 <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <PrevNext prev={prev} next={next} />
+        <RelatedPosts posts={related} />
+      </div>
+
+      <aside class="toc-rail">
+        <div class="side-card">
+          <span class="side-label">分类</span>
+          <div class="side-cat chip-cat">{post.data.category}</div>
+          <dl class="side-stats">
+            <div><dt>字数</dt><dd>{chars}</dd></div>
+            <div><dt>阅读</dt><dd>{mins} 分钟</dd></div>
+            <div><dt>更新</dt><dd>{formatDate(post.data.pubDate)}</dd></div>
+          </dl>
+          <nav class="side-tags" aria-label="文章标签">
+            {post.data.tags.map((t) => <a class="side-tag" href={`/tags/${t}/`}>{t}</a>)}
+          </nav>
+        </div>
+
+        {tocItems.length > 1 && (
+          <nav class="side-card toc-card" aria-label="文章目录">
+            <div class="article-toc-head"><strong>文章目录</strong><span>{tocItems.length} 项</span></div>
+            <div class="article-toc-viewport">
+            <span class="article-toc-indicator" aria-hidden="true"></span>
+            <ol class="article-toc-links" data-article-toc>
+              {tocItems.map((h) => (
+                <li class:list={['article-toc-item', { 'is-subheading': h.depth === 3 }]}>
+                  <a class:list={['article-toc-link', { l2: h.depth === 3 }]} href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+            </div>
+          </nav>
+        )}
+      </aside>
+    </div>
+  </div>
+
+  <div class="read-ring" id="read-ring" aria-hidden="true">
+    <svg viewBox="0 0 36 36">
+      <circle class="ring-bg" cx="18" cy="18" r="16"></circle>
+      <circle class="ring-fg" cx="18" cy="18" r="16"></circle>
+    </svg>
+  </div>
+</Base>

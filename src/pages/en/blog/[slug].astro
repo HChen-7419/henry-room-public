@@ -1,0 +1,111 @@
+---
+import TitleGrowth from '../../../components/TitleGrowth.astro';
+import Base from '../../../layouts/Base.astro';
+import { getAllPosts, getRelated, formatDate, readingMinutesBody, countCharsBody, postKey, postLocale } from '../../../lib/posts';
+import { render } from 'astro:content';
+import PrevNext from '../../../components/PrevNext.astro';
+import RelatedPosts from '../../../components/RelatedPosts.astro';
+import ArticleCover from '../../../components/ArticleCover.astro';
+import { SITE_EN } from '../../../data/site-en';
+import { categoryLabel, COPY, tagLabel, tagSlug } from '../../../i18n';
+import articleStyles from '../../../styles/article.css?url&no-inline';
+
+export async function getStaticPaths() {
+  return (await getAllPosts('en')).map((post) => ({ params: { slug: postKey(post) }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const locale = postLocale(post);
+const copy = COPY[locale];
+const key = postKey(post);
+const { Content, headings } = await render(post);
+const all = await getAllPosts('en');
+const idx = all.findIndex((item) => postKey(item) === key);
+const previous = idx < all.length - 1 ? all[idx + 1] : undefined;
+const next = idx > 0 ? all[idx - 1] : undefined;
+const related = await getRelated(post, 3);
+const body = post.body || '';
+const mins = readingMinutesBody(body, 'en');
+const chars = countCharsBody(body, 'en');
+const iso = post.data.pubDate.toISOString();
+const modifiedIso = (post.data.updatedDate || post.data.pubDate).toISOString();
+const articleUrl = `${SITE_EN.url}/en/blog/${key}/`;
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.data.title,
+  description: post.data.description, image: `${SITE_EN.url}/cover.png`, url: articleUrl,
+  datePublished: iso, dateModified: modifiedIso, inLanguage: 'en', articleSection: categoryLabel(post.data.category, 'en'),
+  keywords: post.data.tags.map((tag) => tagLabel(tag, 'en')).join(', '), timeRequired: `PT${mins}M`, isAccessibleForFree: true,
+  author: { '@type': 'Person', name: SITE_EN.author, url: `${SITE_EN.url}/en/about/` },
+  publisher: { '@type': 'Organization', name: SITE_EN.title, url: `${SITE_EN.url}/en/` },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl },
+}).replace(/</g, '\\u003c');
+const tocItems = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+<Base title={post.data.title} description={post.data.description} type="article" canonical={articleUrl} publishedTime={iso} modifiedTime={modifiedIso} articleSection={categoryLabel(post.data.category, 'en')} articleTags={post.data.tags.map((tag) => tagLabel(tag, 'en'))} hideProgress>
+  <link slot="head" rel="stylesheet" href={articleStyles} />
+  <script is:inline type="application/ld+json" slot="head" set:html={jsonLd} />
+  <div class="article-page">
+    <div class="container">
+      <div class="post-hero editorial-post-hero">
+        <div class="post-hero-copy">
+          <a href="/en/" class="back">‹ {copy.backHome}</a>
+          <span class="tag">{categoryLabel(post.data.category, 'en')}</span>
+          <h1 class:list={['post-title', { 'is-long': post.data.title.length > 48, 'is-very-long': post.data.title.length > 72 }]} aria-label={post.data.title}><TitleGrowth text={post.data.title} /></h1>
+          <p class="lead">{post.data.description}</p>
+          <p class="meta">
+            <span>{formatDate(post.data.pubDate, 'en')}</span><span>·</span>
+            <span>{mins} {copy.minutesRead}</span>
+          </p>
+        </div>
+        <ArticleCover post={post} index={Math.max(0, idx)} variant="hero" class="post-hero-art" />
+      </div>
+    </div>
+    <div class="post-layout">
+      <div class="post-main">
+        <article class="article">
+              {tocItems.length > 1 && (
+                <details class="toc-box article-inline-toc">
+                  <summary>{copy.contents}<span aria-hidden="true">{tocItems.length} {copy.items}<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m5 7.5 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" /></svg></span></summary>
+                  <div class="article-toc-viewport"><span class="article-toc-indicator" aria-hidden="true"></span>
+                    <ol class="article-toc-links" data-article-toc>{tocItems.map((heading: any) => <li class:list={['article-toc-item', { 'is-subheading': heading.depth === 3 }]}><a class:list={['article-toc-link', { l2: heading.depth === 3 }]} href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol>
+                  </div>
+                </details>
+              )}
+              <div class="prose"><Content /></div>
+        </article>
+        <div class="share-bar">
+          <span>{copy.share}</span>
+          <button class="share-btn" data-share="copy">{copy.copyLink}</button>
+          <button class="share-btn bookmark-btn" data-bookmark={`en:${key}`} data-locale="en" data-title={post.data.title} data-category={categoryLabel(post.data.category, 'en')} data-date={formatDate(post.data.pubDate, 'en')} data-description={post.data.description} disabled>{copy.bookmark}</button>
+        </div>
+        <div class="post-signoff">
+          <span class="signoff-mark">H</span>
+          <div><strong>{SITE_EN.author}</strong><p>Notes on technology, design, and the slower observations of everyday life.</p></div>
+          <a href="/en/about/">{copy.aboutAuthor} <span aria-hidden="true">↗</span></a>
+        </div>
+        <PrevNext prev={previous} next={next} />
+        <RelatedPosts posts={related} />
+      </div>
+      <aside class="toc-rail">
+        <div class="side-card">
+          <span class="side-label">{copy.category}</span>
+          <div class="side-cat chip-cat">{categoryLabel(post.data.category, 'en')}</div>
+          <dl class="side-stats">
+            <div><dt>{copy.words}</dt><dd>{chars}</dd></div><div><dt>{copy.reading}</dt><dd>{mins} min</dd></div>
+            <div><dt>{copy.updated}</dt><dd>{formatDate(post.data.pubDate, 'en')}</dd></div>
+          </dl>
+          <nav class="side-tags" aria-label={copy.tags}>{post.data.tags.map((tag) => <a class="side-tag" href={`/en/tags/${tagSlug(tag)}/`}>{tagLabel(tag, 'en')}</a>)}</nav>
+        </div>
+        {tocItems.length > 1 && (
+          <nav class="side-card toc-card" aria-label={copy.contents}>
+            <div class="article-toc-head"><strong>{copy.contents}</strong><span>{tocItems.length} {copy.items}</span></div>
+            <div class="article-toc-viewport"><span class="article-toc-indicator" aria-hidden="true"></span>
+              <ol class="article-toc-links" data-article-toc>{tocItems.map((heading: any) => <li class:list={['article-toc-item', { 'is-subheading': heading.depth === 3 }]}><a class:list={['article-toc-link', { l2: heading.depth === 3 }]} href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol>
+            </div>
+          </nav>
+        )}
+      </aside>
+    </div>
+  </div>
+  <div class="read-ring" id="read-ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="16"></circle><circle class="ring-fg" cx="18" cy="18" r="16"></circle></svg></div>
+</Base>

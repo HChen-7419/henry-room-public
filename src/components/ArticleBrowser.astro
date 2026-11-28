@@ -1,0 +1,80 @@
+---
+import TitleGrowth from './TitleGrowth.astro';
+import type { Page } from 'astro';
+import type { Post } from '../lib/posts';
+import Base from '../layouts/Base.astro';
+import EditorialCard from './EditorialCard.astro';
+import { getAllPosts } from '../lib/posts';
+import { CATEGORIES } from '../data/site';
+import { articleCategories, articleCategoryHref } from '../lib/article-browser.mjs';
+import browserStyles from '../styles/articles.css?url&no-inline';
+import { categoryLabel, COPY, localeFromPath } from '../i18n';
+
+interface Props {
+  page: Page<Post>;
+  category?: string;
+}
+const { page, category } = Astro.props;
+const locale = localeFromPath(Astro.url.pathname);
+const copy = COPY[locale];
+const allPosts = await getAllPosts(locale);
+const categories = articleCategories(allPosts, CATEGORIES);
+const positions = new Map(allPosts.map((post, index) => [post.id, index]));
+const hasCategory = category !== undefined;
+const currentCategoryLabel = hasCategory ? categoryLabel(category, locale) : (locale === 'en' ? 'All writing' : '全部文章');
+const title = hasCategory ? `${locale === 'en' ? 'Writing' : '浏览文章'} · ${currentCategoryLabel}` : (locale === 'en' ? 'Writing' : '浏览文章');
+const description = hasCategory
+  ? (locale === 'en' ? `Writing filed under ${currentCategoryLabel}, newest first.` : `「${currentCategoryLabel}」分类下的文章，按发布时间由新到旧排列。`)
+  : (locale === 'en' ? 'Technology, observations, and notes on everyday life, arranged by topic and time.' : '技术实践、见闻随笔与生活记录。按分类与时间，慢慢翻阅全部文章。');
+const pageTitle = page.currentPage > 1 ? `${title} · ${locale === 'en' ? `Page ${page.currentPage}` : `第 ${page.currentPage} 页`}` : title;
+const allHref = locale === 'en' ? '/en/articles/' : '/articles/';
+const archiveHref = locale === 'en' ? '/en/archive/' : '/archive/';
+const tagsHref = locale === 'en' ? '/en/tags/' : '/tags/';
+---
+<Base title={pageTitle} description={description}>
+  <link slot="head" rel="stylesheet" href={browserStyles} />
+  {page.url.prev && <link slot="head" rel="prev" href={page.url.prev} />}
+  {page.url.next && <link slot="head" rel="next" href={page.url.next} />}
+  <div class="collection-page article-browser">
+    <div class="container">
+      <header class="collection-hero article-browser-hero" transition:persist={`article-browser-hero-${locale}`}>
+        <span class="section-kicker">ALL WRITING · {allPosts.length} ARTICLES</span>
+        <h1 aria-label={locale === 'en' ? 'Writing' : '浏览文章'}><TitleGrowth text={locale === 'en' ? 'Writing' : '浏览文章'} /></h1>
+        <p>{locale === 'en' ? 'Technology, observations, and notes on everyday life.' : '技术实践、见闻随笔与生活记录。'}<br />{locale === 'en' ? 'Start with the latest, or follow a thread by topic.' : '从最近一次记录开始，也可以循着分类慢慢读。'}</p>
+        <div class="article-browser-links">
+          <a href={archiveHref}>{locale === 'en' ? 'Browse the archive' : '按年月归档'} <span aria-hidden="true">↗</span></a>
+          <a href={tagsHref}>{locale === 'en' ? 'Browse tags' : '浏览标签'} <span aria-hidden="true">↗</span></a>
+        </div>
+      </header>
+      <nav class="article-browser-categories" aria-label={locale === 'en' ? 'Writing categories' : '文章分类'}>
+        <a class:list={['filter-chip', { active: !hasCategory }]} href={allHref} aria-current={!hasCategory ? 'page' : undefined}>
+          {locale === 'en' ? 'All' : '全部'} <span>{allPosts.length}</span>
+        </a>
+        {categories.map((name) => (
+          <a class:list={['filter-chip', { active: hasCategory && category === name }]} href={articleCategoryHref(name, locale)} aria-current={hasCategory && category === name ? 'page' : undefined}>
+            {categoryLabel(name || '未分类', locale)} <span>{allPosts.filter(post => post.data.category === name).length}</span>
+          </a>
+        ))}
+      </nav>
+      <div class="article-browser-results" data-article-browser-results>
+        <div class="article-browser-summary" aria-label={locale === 'en' ? 'Current range' : '当前浏览范围'} aria-live="polite" aria-atomic="true">
+          <p>{currentCategoryLabel} <span>· {locale === 'en' ? `${page.total} articles` : `共 ${page.total} 篇`}</span></p>
+          <span>{page.total ? (locale === 'en' ? `Articles ${page.start + 1}–${page.end + 1}` : `第 ${page.start + 1}–${page.end + 1} 篇`) : (locale === 'en' ? 'No writing yet' : '暂无文章')} · {locale === 'en' ? 'Newest first' : '最新在前'}</span>
+        </div>
+        <div class="editorial-list collection-list article-browser-list">
+          {page.data.map((post) => <EditorialCard post={post} index={positions.get(post.id) ?? 0} />)}
+        </div>
+        {page.total === 0 && <p class="article-browser-empty">{locale === 'en' ? 'The next piece is on its way.' : '新的记录正在路上。'}</p>}
+        <nav class="article-browser-pagination" aria-label={locale === 'en' ? 'Writing pagination' : '文章分页'}>
+          {page.url.prev
+            ? <a href={page.url.prev} rel="prev">← {locale === 'en' ? 'Previous' : '上一页'}</a>
+            : <span aria-disabled="true">← {locale === 'en' ? 'Previous' : '上一页'}</span>}
+          <p>{locale === 'en' ? 'Page ' : '第 '}<strong>{page.currentPage}</strong> / {page.lastPage}{locale === 'en' ? '' : ' 页'}</p>
+          {page.url.next
+            ? <a href={page.url.next} rel="next">{locale === 'en' ? 'Next' : '下一页'} →</a>
+            : <span aria-disabled="true">{locale === 'en' ? 'Next' : '下一页'} →</span>}
+        </nav>
+      </div>
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,27 @@
+---
+import { HERO, REPOSITORY, SITE } from '../data/site';
+import { HERO_EN } from '../data/site-en';
+import { COPY, localeFromPath, localizePath } from '../i18n';
+const locale = localeFromPath(Astro.url.pathname);
+const copy = COPY[locale];
+const hero = locale === 'en' ? HERO_EN : HERO;
+const link = (path: string) => localizePath(path, locale);
+---
+<footer class="footer editorial-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand-block">
+      <a href={link('/')} class="footer-brand">Henry<span>。</span></a>
+      <p>{hero.subtitle}</p>
+    </div>
+    <nav class="footer-links" aria-label={locale === 'en' ? 'Footer navigation' : '页脚导航'}>
+      <a href={link('/archive/')}>{copy.footerArchive}</a>
+      <a href={link('/now/')}>{copy.navNow}</a>
+      <a href={link('/about/')}>{copy.navAbout}</a>
+      <a href={link('/friends/')}>{copy.navFriends}</a>
+      <a href={link('/reading/')}>{copy.footerReadingSpace}</a>
+      <a href={locale === 'en' ? '/en/feed.xml' : '/feed.xml'}>RSS</a>
+      <a href={locale === 'en' ? '/en/feed.json' : '/feed.json'}>JSON</a>
+    </nav>
+    <p class="footer-meta">{locale === 'en' ? 'Original work: ' : '原作：'}{SITE.author} · <a href={REPOSITORY}>{locale === 'en' ? 'Original repository' : '原始仓库'}</a></p>
+  </div>
+</footer>

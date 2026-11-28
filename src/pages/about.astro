@@ -1,0 +1,54 @@
+---
+import TitleGrowth from '../components/TitleGrowth.astro';
+import Base from '../layouts/Base.astro';
+import { getAllPosts } from '../lib/posts';
+import { ABOUT, NOW, REPOSITORY, SITE } from '../data/site';
+const posts = await getAllPosts();
+---
+<Base title="关于" description={`关于 ${SITE.title}与作者 ${SITE.author}`}>
+  <div class="profile-page">
+    <div class="container profile-grid">
+      <aside class="profile-rail">
+        <div class="profile-mark">H</div>
+        <span class="section-kicker">ABOUT THE AUTHOR</span>
+        <h1 aria-label={SITE.author}><TitleGrowth text={SITE.author} /></h1>
+        <p class="profile-role">{ABOUT.role}</p>
+        <p class="profile-intro">{ABOUT.intro}</p>
+        <div class="profile-links">
+          <a class="profile-email" href={REPOSITORY}>原始仓库 <span aria-hidden="true">↗</span></a>
+          <a href="/feed.xml">RSS <span>↗</span></a>
+          <a href="/now/">Now <span>↗</span></a>
+        </div>
+        <div class="profile-now">
+          <span>NOW · {NOW.updated}</span>
+          <p>{NOW.items[0].text}</p>
+        </div>
+      </aside>
+
+      <article class="profile-content prose">
+        <div class="profile-stats">
+          <div><b>{posts.length}</b><span>篇文章</span></div>
+          <div><b>Astro</b><span>静态构建</span></div>
+          <div><b>RSS</b><span>开放订阅源</span></div>
+        </div>
+
+        <h2>关于这个空间</h2>
+        {ABOUT.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+
+        <h2>这里写什么</h2>
+        <ul>
+          {ABOUT.topics.map((topic) => <li><strong>{topic.name}</strong>：{topic.text}</li>)}
+        </ul>
+
+        <h2>博客本身</h2>
+        <p>{ABOUT.blogText}</p>
+        <blockquote>{ABOUT.quote}</blockquote>
+
+        <div class="profile-signoff">
+          <span>原作：{SITE.author} · {NOW.updated}</span>
+          <a class="profile-email" href={REPOSITORY}>原始仓库 <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+    </div>
+  </div>
+</Base>

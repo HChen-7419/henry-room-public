@@ -1,0 +1,27 @@
+---
+import type { Post } from '../lib/posts';
+import { formatDate, postHref, postLocale } from '../lib/posts';
+import { categoryLabel, COPY } from '../i18n';
+interface Props { posts: Post[]; }
+const { posts } = Astro.props;
+const locale = posts[0] ? postLocale(posts[0]) : 'zh-CN';
+const copy = COPY[locale];
+---
+{posts.length > 0 && (
+  <div class="related">
+    <h2>{copy.related}</h2>
+    <div class="related-grid">
+      {posts.map((p) => (
+        <a href={postHref(p)}>
+          <span class="related-thumb-row">
+            <span class:list={['related-thumb', p.data.cover || 'c1']}>{categoryLabel(p.data.category, locale).slice(0, 1)}</span>
+            <span class="related-main">
+              <span class="t">{p.data.title}</span>
+              <span class="m">{formatDate(p.data.pubDate, locale)} · {categoryLabel(p.data.category, locale)}</span>
+            </span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </div>
+)}

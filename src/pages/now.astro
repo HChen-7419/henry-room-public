@@ -1,0 +1,31 @@
+---
+import TitleGrowth from '../components/TitleGrowth.astro';
+import Base from '../layouts/Base.astro';
+import { NOW, SITE } from '../data/site';
+---
+<Base title="现在" description={`${SITE.author} 最近在做、在学和在写的事情`}>
+  <div class="now-page">
+    <div class="container now-page-grid">
+      <header class="now-page-head">
+        <span class="section-kicker">NOW · UPDATED {NOW.updated}</span>
+        <h1 aria-label="现在"><TitleGrowth text="现在" /></h1>
+        <p>{NOW.intro}</p>
+      </header>
+
+      <div class="now-page-body">
+        <section>
+          <span class="now-section-label">CURRENTLY</span>
+          <ul class="now-page-list">
+            {NOW.items.map((item) => (
+              <li><span>{item.label}</span><p>{item.text}</p></li>
+            ))}
+          </ul>
+        </section>
+        <aside class="now-note">
+          <span class="now-section-label">NOTE</span>
+          <p>{NOW.note}</p>
+        </aside>
+      </div>
+    </div>
+  </div>
+</Base>

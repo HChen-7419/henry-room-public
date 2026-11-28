@@ -1,0 +1,38 @@
+---
+import type { Post } from '../lib/posts';
+import { postKey } from '../lib/posts';
+import { articleIssue } from '../lib/article-issue';
+import { categoryLabel, localeFromPath, tagLabel } from '../i18n';
+
+interface Props {
+  post: Post;
+  index?: number;
+  variant?: 'feature' | 'thumb' | 'hero';
+  class?: string;
+}
+
+const { post, index = 0, variant = 'feature', class: className = '' } = Astro.props;
+const locale = localeFromPath(Astro.url.pathname);
+const categoryKey: Record<string, string> = {
+  '技术': 'tech',
+  '设计': 'design',
+  '生活': 'life',
+  '随笔': 'essay',
+};
+const tone = categoryKey[post.data.category] || 'essay';
+const issue = String(articleIssue(postKey(post))).padStart(2, '0');
+const motif = index % 4;
+---
+<div class:list={['art-cover', `art-${tone}`, `motif-${motif}`, `art-${variant}`, className]} style={`view-transition-name: room-cover-${issue}`} aria-hidden="true">
+  <span class="art-grid"></span>
+  <span class="art-orbit orbit-a"></span>
+  <span class="art-orbit orbit-b"></span>
+  <span class="art-topline">
+    <span class="art-index">NO. {issue}</span>
+    <span class="art-category">{categoryLabel(post.data.category, locale)}</span>
+  </span>
+  <span class="art-bottomline">
+    <span class="art-title">{post.data.title}</span>
+    <span class="art-code">{post.data.tags[0] ? tagLabel(post.data.tags[0], locale) : categoryLabel(post.data.category, locale)}</span>
+  </span>
+</div>

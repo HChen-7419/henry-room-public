@@ -1,0 +1,20 @@
+[
+  {
+    "name": { "zh-CN": "浏览器里的书架", "en": "The browser bookshelf" },
+    "description": { "zh-CN": "留下准备读的文章，也找回读到一半的文字。", "en": "Save a piece for later or find a page you left halfway through." },
+    "href": "/reading/",
+    "section": "reading"
+  },
+  {
+    "name": { "zh-CN": "设计与审美", "en": "Design & Taste" },
+    "description": { "zh-CN": "把留白和排版当作阅读的一部分。", "en": "Notes on treating space and typography as part of reading." },
+    "href": "/collections/design-and-taste/",
+    "section": "reading"
+  },
+  {
+    "name": { "zh-CN": "MDN Web Docs", "en": "MDN Web Docs" },
+    "description": { "zh-CN": "面向网页开发者的开放技术参考。", "en": "An open technical reference for people who build for the web." },
+    "href": "https://developer.mozilla.org/",
+    "section": "reference"
+  }
+]

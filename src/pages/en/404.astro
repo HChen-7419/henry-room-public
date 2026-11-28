@@ -1,0 +1,45 @@
+---
+import TitleGrowth from '../../components/TitleGrowth.astro';
+import Base from '../../layouts/Base.astro';
+import { getAllPosts, formatDate, postHref } from '../../lib/posts';
+import { categoryLabel } from '../../i18n';
+import notFoundStyles from '../../styles/not-found.css?url&no-inline';
+const recentPosts = (await getAllPosts('en')).slice(0, 3);
+---
+<Base title="Page not found" description="This page has wandered off. Return to Henry's Room and keep reading." noindex hideProgress>
+  <link slot="head" rel="stylesheet" href={notFoundStyles} />
+  <div class="not-found-page">
+    <div class="container">
+      <section class="not-found-hero" aria-labelledby="not-found-title">
+        <div class="not-found-copy">
+          <span class="section-kicker">404 · PAGE NOT FOUND</span>
+          <h1 id="not-found-title" aria-label="This page has wandered off."><TitleGrowth text={"This page\nwandered off."} /></h1>
+          <p class="not-found-description">The address may be a little off, or the page may have moved. The room is still here, and there is more to read.</p>
+          <div class="not-found-actions">
+            <a class="btn btn-primary" href="/en/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 5-7 7 7 7M5 12h14" stroke-linecap="round" stroke-linejoin="round" /></svg>Back home</a>
+            <a class="not-found-browse" href="/en/articles/">Browse writing <span aria-hidden="true">↗</span></a>
+          </div>
+          <a class="not-found-archive" href="/en/archive/">Looking for an older piece? Try the archive <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="not-found-art" aria-hidden="true">
+          <div class="not-found-art-caption"><span>HENRY'S ROOM</span><span>THE MISSING PAGE</span></div>
+          <svg class="not-found-sheet" viewBox="0 0 400 360" fill="none">
+            <path class="not-found-sheet-back" d="M102 44h178a14 14 0 0 1 14 14v258H102a14 14 0 0 1-14-14V58a14 14 0 0 1 14-14Z" />
+            <path class="not-found-sheet-front" d="M121 27h128l65 65v213a14 14 0 0 1-14 14H121a14 14 0 0 1-14-14V41a14 14 0 0 1 14-14Z" />
+            <path class="not-found-fold" d="M249 28v50a14 14 0 0 0 14 14h50" stroke-width="1.5" stroke-linejoin="round" />
+            <path class="not-found-rule" d="M142 125h133M142 137h87M142 271h90" stroke-width="2" stroke-linecap="round" />
+            <text x="207" y="238" text-anchor="middle">404</text>
+            <path class="not-found-dash" d="M318 193h39M338 174v39M58 259h25M70 247v25" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+          <span class="not-found-art-footer">A little room for another direction.</span>
+        </div>
+      </section>
+      <section class="not-found-reading" aria-labelledby="not-found-reading-title">
+        <header><div><span class="section-kicker">KEEP READING</span><h2 id="not-found-reading-title">Pick up another thread.</h2></div><span class="not-found-reading-note">Recent writing</span></header>
+        <div class="not-found-recent">
+          {recentPosts.map(post => <a class="not-found-post" href={postHref(post)}><div class="not-found-post-meta"><span>{categoryLabel(post.data.category, 'en')}</span><time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, 'en')}</time></div><h3>{post.data.title}</h3><span class="not-found-post-link">Read article <span aria-hidden="true">↗</span></span></a>)}
+        </div>
+      </section>
+    </div>
+  </div>
+</Base>

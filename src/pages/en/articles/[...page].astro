@@ -1,0 +1,9 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ArticleBrowser from '../../../components/ArticleBrowser.astro';
+import { getAllPosts } from '../../../lib/posts';
+import { ARTICLE_PAGE_SIZE } from '../../../lib/article-browser.mjs';
+
+export const getStaticPaths = (async ({ paginate }) => paginate(await getAllPosts('en'), { pageSize: ARTICLE_PAGE_SIZE })) satisfies GetStaticPaths;
+---
+<ArticleBrowser {...Astro.props} />

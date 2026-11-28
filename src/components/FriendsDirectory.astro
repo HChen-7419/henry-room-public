@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import TitleGrowth from './TitleGrowth.astro';
+import links from '../data/friend-links.json';
+import type { Locale } from '../lib/posts';
+import { localizePath } from '../i18n';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const english = locale === 'en';
+const title = english ? 'Friends & links' : '友情链接';
+const description = english ? 'A small sample directory for the public edition.' : '公开版的示例链接目录。';
+const labels = {
+  reading: english ? 'Reading' : '阅读',
+  reference: english ? 'Reference' : '参考',
+};
+---
+<Base title={title} description={description}>
+  <div class="friends-page">
+    <div class="container">
+      <header class="friends-hero">
+        <h1 aria-label={title}><TitleGrowth text={title} /></h1>
+        <p>{description}</p>
+      </header>
+      <section class="friends-index" aria-labelledby="friends-index-title">
+        <div class="friends-index-head">
+          <h2 id="friends-index-title">{english ? 'Link directory' : '链接目录'}</h2>
+        </div>
+        <div class="friends-grid">
+          {links.map((link) => {
+            const internal = link.href.startsWith('/') && !link.href.startsWith('//');
+            const url = internal ? localizePath(link.href, locale) : new URL(link.href);
+            if (url instanceof URL && !['https:', 'http:'].includes(url.protocol)) {
+              throw new Error(`Unsupported link protocol for ${link.name[locale]}`);
+            }
+            return (
+              <article class="friend-card">
+                <div class="friend-card-top">
+                  <span class="friend-avatar" aria-hidden="true"><span>{Array.from(link.name[locale])[0]}</span></span>
+                  <span class="friend-card-state"><small>{labels[link.section as keyof typeof labels]}</small></span>
+                </div>
+                <a class="friend-card-title" href={String(url)} rel={internal ? undefined : 'noreferrer'}>
+                  <h3>{link.name[locale]}</h3>
+                  <span>{url instanceof URL ? url.hostname : english ? 'In this space' : '站内阅读'}</span>
+                </a>
+                <p>{link.description[locale]}</p>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  </div>
+</Base>

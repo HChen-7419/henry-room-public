@@ -1,0 +1,31 @@
+---
+import TitleGrowth from '../../components/TitleGrowth.astro';
+import Base from '../../layouts/Base.astro';
+import EditorialCard from '../../components/EditorialCard.astro';
+import { getAllPosts } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getAllPosts();
+  const tags = new Set<string>();
+  posts.forEach((p) => p.data.tags.forEach((t) => tags.add(t)));
+  return Array.from(tags).map((tag) => ({ params: { tag }, props: { tag } }));
+}
+const { tag } = Astro.props;
+const allPosts = await getAllPosts();
+const posts = allPosts.filter((p) => p.data.tags.includes(tag));
+---
+<Base title={`标签 · ${tag}`} description={`标签 ${tag} 下的全部文章`}>
+  <div class="collection-page">
+    <div class="container">
+      <header class="collection-hero">
+        <span class="section-kicker">TAG · {posts.length} ARTICLES</span>
+        <h1 aria-label={`#${tag}`}><TitleGrowth text={`#${tag}`} /></h1>
+        <p>与「{tag}」有关的文章，共 {posts.length} 篇。</p>
+      </header>
+      <div class="editorial-list collection-list">
+        {posts.map((post) => <EditorialCard post={post} index={allPosts.findIndex((item) => item.id === post.id)} />)}
+      </div>
+      <a class="back-link" href="/tags/">← 浏览全部标签</a>
+    </div>
+  </div>
+</Base>

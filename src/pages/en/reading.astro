@@ -1,0 +1,36 @@
+---
+import TitleGrowth from '../../components/TitleGrowth.astro';
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Reading space" description="Bookmarks and reading history stored only in this browser." noindex>
+  <div class="reading-page">
+    <div class="container">
+      <header class="reading-hero">
+        <span class="section-kicker">READING · LOCAL</span>
+        <h1 aria-label="Reading space"><TitleGrowth text="Reading space" /></h1>
+        <p>Bookmarks and reading history stay only in this browser. They are never uploaded, and switching devices or clearing browser data starts them over.</p>
+      </header>
+      <div class="reading-tabs" id="reading-tabs">
+        <button class="active" type="button" data-reading-view="bookmarks" disabled>Read later</button>
+        <button type="button" data-reading-view="history" disabled>Reading history</button>
+      </div>
+      <p class="reading-desc" id="reading-load-state" role="status">Loading local records…</p>
+      <section class="reading-view" data-reading-panel="bookmarks">
+        <div class="reading-toolbar"><span id="reading-count">—</span><button id="reading-clear" class="reading-clear" hidden>Clear read-later list</button></div>
+        <div id="reading-list" class="reading-list"></div>
+        <div id="reading-empty" class="reading-empty" hidden>
+          <strong>Your list is empty</strong><p>Use “Read later” at the end of an article to keep it here.</p>
+          <a class="text-link" href="/en/articles/">Find something to read <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+      <section class="reading-view" data-reading-panel="history" hidden>
+        <div class="reading-toolbar"><span id="history-count">—</span><button id="history-clear" class="reading-clear" hidden>Clear reading history</button></div>
+        <div id="history-list" class="reading-list"></div>
+        <div id="history-empty" class="reading-empty" hidden>
+          <strong>No reading history yet</strong><p>Once you open an article, it will appear here automatically.</p>
+          <a class="text-link" href="/en/articles/">Start reading <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+    </div>
+  </div>
+</Base>

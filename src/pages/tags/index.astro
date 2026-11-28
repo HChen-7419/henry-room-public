@@ -1,0 +1,36 @@
+---
+import TitleGrowth from '../../components/TitleGrowth.astro';
+import Base from '../../layouts/Base.astro';
+import { getAllPosts } from '../../lib/posts';
+const posts = await getAllPosts();
+const tags = new Map<string, number>();
+for (const p of posts) for (const t of p.data.tags) tags.set(t, (tags.get(t) || 0) + 1);
+const list = Array.from(tags.entries()).sort((a, b) => b[1] - a[1]);
+---
+<Base title="标签" description="按标签浏览全部文章">
+  <div class="tags-page">
+    <div class="container">
+      <header class="collection-hero tags-hero">
+        <span class="section-kicker">INDEX · TAGS</span>
+        <h1 aria-label="标签"><TitleGrowth text="标签" /></h1>
+        <p>共 {list.length} 个标签。沿着关键词，找到同一篇文字延伸出去的其他线索。</p>
+      </header>
+      <div class="tag-cloud">
+        {list.map(([tag, n]) => (
+          <a href={`/tags/${tag}/`}>
+            <span>#{tag}</span>
+            <b>{n}</b>
+          </a>
+        ))}
+      </div>
+      <a class="back-link" href="/archive/">← 回到归档</a>
+    </div>
+  </div>
+</Base>
+<style>
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .tag-cloud a { transition: transform 650ms cubic-bezier(.16,1,.3,1), color 180ms, background-color 180ms; }
+    .tag-cloud a.magnet-active { transition-duration: 140ms; }
+    .tag-cloud a:active { transition-duration: 120ms; }
+  }
+</style>

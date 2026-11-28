@@ -1,0 +1,69 @@
+---
+import TitleGrowth from '../components/TitleGrowth.astro';
+import Base from '../layouts/Base.astro';
+import { getAllPosts, formatDate } from '../lib/posts';
+const posts = await getAllPosts();
+const byYear = new Map();
+for (const p of posts) {
+  const y = p.data.pubDate.getFullYear();
+  const m = `${y}-${String(p.data.pubDate.getMonth() + 1).padStart(2, '0')}`;
+  if (!byYear.has(y)) byYear.set(y, new Map());
+  const months = byYear.get(y);
+  if (!months.has(m)) months.set(m, []);
+  months.get(m).push(p);
+}
+const years = Array.from(byYear.keys()).sort((a, b) => b - a);
+const lastDate = posts[0] ? formatDate(posts[0].data.pubDate) : '';
+---
+<Base title="归档" description="按时间浏览全部文章">
+  <div class="archive-page">
+    <div class="container">
+      <header class="archive-hero">
+        <span class="section-kicker">ARCHIVE · ALL WRITING</span>
+        <h1 aria-label="归档"><TitleGrowth text="归档" /></h1>
+        <p>按时间浏览全部文章。共 {posts.length} 篇，最近更新于 {lastDate}。</p>
+        <div class="archive-tools">
+          <a href="/tags/">浏览标签</a>
+          <a href="/feed.xml">RSS 订阅</a>
+        </div>
+      </header>
+
+      <div class="archive-timeline">
+        {years.map((y, yi) => {
+          const months = byYear.get(y);
+          const ms = Array.from(months.keys()).sort((a, b) => b.localeCompare(a));
+          return (
+            <div class="archive-year">
+              <button class="year-toggle" aria-expanded={yi === 0}>
+                <span class="year-arrow">{yi === 0 ? '▾' : '▸'}</span>
+                <span class="year-name">{y}</span>
+                <span class="year-count">{Array.from(months.values()).reduce((n, arr) => n + arr.length, 0)} 篇</span>
+              </button>
+              <div class="year-body" hidden={yi !== 0}>
+                {ms.map((m) => {
+                  const [yy, mm] = m.split('-');
+                  return (
+                    <div class="month-block">
+                      <h2><span>{String(Number(mm)).padStart(2, '0')}</span> 月</h2>
+                      <ul>
+                        {months.get(m).map((p) => (
+                          <li>
+                            <a href={`/blog/${p.id}/`}>
+                              <span class="archive-title">{p.data.title}</span>
+                              <span class="archive-cat">{p.data.category}</span>
+                              <span class="date">{formatDate(p.data.pubDate)}</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+</Base>

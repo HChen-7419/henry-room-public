@@ -1,0 +1,22 @@
+---
+import { COPY, localeFromPath } from '../i18n';
+const locale = localeFromPath(Astro.url.pathname);
+const copy = COPY[locale];
+---
+<div class="search-overlay" id="search-overlay" role="dialog" aria-modal="true" aria-labelledby="search-title" aria-hidden="true" hidden>
+  <div class="search-box">
+    <header class="search-heading">
+      <div><span class="section-kicker">FIND A THOUGHT</span><h2 id="search-title">{copy.searchTitle}</h2></div>
+      <button class="icon-btn" id="search-close" type="button" aria-label={copy.close}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+    <label class="sr-only" for="search-input">{copy.searchLabel}</label>
+    <input class="search-input" id="search-input" type="search" maxlength="200" placeholder={copy.searchPlaceholder} autocomplete="off" enterkeyhint="search" aria-controls="search-results" />
+    <div class="search-results" id="search-results" aria-label={copy.searchResults}></div>
+    <footer class="search-footer">
+      <p id="search-status" role="status" aria-live="polite">{copy.searchPrompt}</p>
+      <span aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> {copy.searchKeys} <kbd>Esc</kbd> {copy.close}</span>
+    </footer>
+  </div>
+</div>

@@ -1,0 +1,47 @@
+---
+import TitleGrowth from '../components/TitleGrowth.astro';
+import Base from '../layouts/Base.astro';
+---
+<Base title="阅读空间" description="保存在当前浏览器里的稍后阅读与阅读历史" noindex>
+  <div class="reading-page">
+    <div class="container">
+      <header class="reading-hero">
+        <span class="section-kicker">READING · LOCAL</span>
+        <h1 aria-label="阅读空间"><TitleGrowth text="阅读空间" /></h1>
+        <p>稍后阅读和阅读历史都只保存在当前浏览器，不会上传服务器。换设备或清除浏览器数据后需要重新积累。</p>
+      </header>
+
+      <div class="reading-tabs" id="reading-tabs">
+        <button class="active" type="button" data-reading-view="bookmarks" disabled>稍后阅读</button>
+        <button type="button" data-reading-view="history" disabled>阅读历史</button>
+      </div>
+      <p class="reading-desc" id="reading-load-state" role="status">正在读取本地记录…</p>
+
+      <section class="reading-view" data-reading-panel="bookmarks">
+        <div class="reading-toolbar">
+          <span id="reading-count">—</span>
+          <button id="reading-clear" class="reading-clear" hidden>清空稍后阅读</button>
+        </div>
+        <div id="reading-list" class="reading-list"></div>
+        <div id="reading-empty" class="reading-empty" hidden>
+          <strong>清单还是空的</strong>
+          <p>在文章底部点击「稍后阅读」，文章就会出现在这里。</p>
+          <a class="text-link" href="/">去找一篇想读的文章 <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+
+      <section class="reading-view" data-reading-panel="history" hidden>
+        <div class="reading-toolbar">
+          <span id="history-count">—</span>
+          <button id="history-clear" class="reading-clear" hidden>清空阅读历史</button>
+        </div>
+        <div id="history-list" class="reading-list"></div>
+        <div id="history-empty" class="reading-empty" hidden>
+          <strong>还没有阅读记录</strong>
+          <p>打开任意文章后，它会自动出现在这里。</p>
+          <a class="text-link" href="/">开始阅读 <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+    </div>
+  </div>
+</Base>

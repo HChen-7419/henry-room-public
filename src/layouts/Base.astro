@@ -1,0 +1,160 @@
+---
+import commonStyles from '../styles/generated/public.css?url&no-inline';
+import friendsStyles from '../styles/generated/friends.css?url&no-inline';
+import articleStyles from '../styles/generated/article.css?url&no-inline';
+import designStyles from '../styles/generated/design.css?url&no-inline';
+import interactionStyles from '../styles/public-interactions.css?url&no-inline';
+import { publicStyleGroup } from '../styles/routes.mjs';
+import { SITE } from '../data/site';
+import { SITE_EN } from '../data/site-en';
+import { COPY, languageSwitchPath, localeFromPath } from '../i18n';
+import { EN_MESSAGES } from '../i18n/client-messages';
+import { getAllPosts } from '../lib/posts';
+import { englishRoutesForPosts } from '../lib/translation-routes';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import SearchOverlay from '../components/SearchOverlay.astro';
+import BottomTab from '../components/BottomTab.astro';
+import { ClientRouter } from 'astro:transitions';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  type?: string;
+  noindex?: boolean;
+  canonical?: string;
+  publishedTime?: string;
+  modifiedTime?: string;
+  articleSection?: string;
+  articleTags?: string[];
+  hideProgress?: boolean;
+}
+const {
+  title,
+  description,
+  ogImage,
+  type = 'website',
+  noindex = false,
+  canonical,
+  publishedTime,
+  modifiedTime,
+  articleSection,
+  articleTags = [],
+  hideProgress = false,
+} = Astro.props;
+const locale = localeFromPath(Astro.url.pathname);
+const site = locale === 'en' ? SITE_EN : SITE;
+const copy = COPY[locale];
+const pageTitle = title ? `${title} · ${site.title}` : site.title;
+const pageDescription = description || site.description;
+const ogPath = ogImage || '/cover.png';
+const ogUrl = ogPath.startsWith('http') ? ogPath : site.url + ogPath;
+const canonicalUrl = new URL(canonical || Astro.url.pathname, site.url).href;
+const alternateZh = new URL(languageSwitchPath(Astro.url.pathname, 'zh-CN'), site.url).href;
+const alternateEn = new URL(languageSwitchPath(Astro.url.pathname, 'en'), site.url).href;
+const enPath = languageSwitchPath(Astro.url.pathname, 'en');
+const hasEnglish = englishRoutesForPosts(await getAllPosts('en')).has(enPath.replace(/\/?$/, '/'));
+const switchHref = locale === 'en' ? languageSwitchPath(Astro.url.pathname, 'zh-CN') : hasEnglish ? languageSwitchPath(Astro.url.pathname, 'en') : '/en/articles/';
+const robotsContent = noindex
+  ? 'noindex,nofollow'
+  : 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1';
+const styleGroup = publicStyleGroup(Astro.url.pathname);
+const pageStyles = styleGroup ? { friends: friendsStyles, article: articleStyles }[styleGroup] : undefined;
+const websiteJsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${site.url}${locale === 'en' ? '/en/' : '/'}#website`,
+  url: `${site.url}${locale === 'en' ? '/en/' : '/'}`,
+  name: site.title,
+  description: pageDescription,
+  inLanguage: locale,
+  publisher: {
+    '@type': 'Person',
+    name: site.author,
+    url: `${site.url}${locale === 'en' ? '/en/about/' : '/about/'}`,
+  },
+}).replace(/</g, '\\u003c');
+---
+<html lang={locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      (function () {
+        var t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        try {
+          var saved = localStorage.getItem('theme');
+          if (saved === 'dark' || saved === 'light') t = saved;
+        } catch (e) {}
+        var root = document.documentElement;
+        root.setAttribute('data-theme', t);
+        root.style.colorScheme = t;
+        root.classList.add('js');
+      })();
+    </script>
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta name="robots" content={robotsContent} />
+    <meta name="author" content={site.author} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="zh-CN" href={alternateZh} />
+    {hasEnglish && <link rel="alternate" hreflang="en" href={alternateEn} />}
+    <link rel="alternate" hreflang="x-default" href={alternateZh} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={site.title} />
+    <meta property="og:locale" content={locale === 'en' ? 'en_US' : 'zh_CN'} />
+    <meta property="og:image" content={ogUrl} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+    {articleSection && <meta property="article:section" content={articleSection} />}
+    {articleTags.map((tag) => <meta property="article:tag" content={tag} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content={ogUrl} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0071e3" />
+    <link rel="alternate" type="application/rss+xml" title="RSS" href={locale === 'en' ? '/en/feed.xml' : '/feed.xml'} />
+    <link rel="alternate" type="application/feed+json" title="JSON Feed" href={locale === 'en' ? '/en/feed.json' : '/feed.json'} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="stylesheet" href={commonStyles} />
+    {pageStyles && <link rel="stylesheet" href={pageStyles} />}
+    <link rel="stylesheet" href={designStyles} />
+    <link rel="stylesheet" href={interactionStyles} />
+    <script is:inline type="application/ld+json" set:html={websiteJsonLd} />
+    <ClientRouter />
+    <slot name="head" />
+  </head>
+  <body class="public-site">
+    <script is:inline id="public-copy" type="application/json" set:html={JSON.stringify(locale === 'en' ? EN_MESSAGES : {}).replace(/</g, '\\u003c')} />
+    <a class="skip-link" href="#main-content">{copy.skip}</a>
+    {!hideProgress && <div class="progress"></div>}
+    <div class="bg-paper" aria-hidden="true"></div>
+    <Nav switchHref={switchHref} />
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <BottomTab />
+    <button class="to-top" id="to-top" aria-label={copy.backToTop}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    </button>
+    <SearchOverlay />
+
+    <!-- lightbox -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label={copy.imagePreview} aria-hidden="true">
+      <button type="button" class="lb-close" aria-label={copy.close}>×</button>
+      <img alt="" decoding="async" />
+      <div class="lb-caption"></div>
+    </div>
+
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

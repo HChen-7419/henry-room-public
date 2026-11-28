@@ -1,0 +1,21 @@
+---
+import type { Post } from '../lib/posts';
+import { postHref, postLocale } from '../lib/posts';
+import { categoryLabel, COPY } from '../i18n';
+interface Props { prev?: Post; next?: Post; }
+const { prev, next } = Astro.props;
+const locale = prev ? postLocale(prev) : next ? postLocale(next) : 'zh-CN';
+const copy = COPY[locale];
+---
+<div class="pn">
+  {prev ? (
+    <a class="prev" href={postHref(prev)}>
+      <span class="pn-thumb"><span class:list={['related-thumb', prev.data.cover || 'c1']}>{categoryLabel(prev.data.category, locale).slice(0, 1)}</span><span class="pn-txt"><span class="dir">← {copy.prev}</span><span class="t">{prev.data.title}</span></span></span>
+    </a>
+  ) : <div></div>}
+  {next ? (
+    <a class="next" href={postHref(next)}>
+      <span class="pn-thumb"><span class="pn-txt"><span class="dir">{copy.next} →</span><span class="t">{next.data.title}</span></span><span class:list={['related-thumb', next.data.cover || 'c1']}>{categoryLabel(next.data.category, locale).slice(0, 1)}</span></span>
+    </a>
+  ) : <div class="next"></div>}
+</div>

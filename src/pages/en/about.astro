@@ -1,0 +1,43 @@
+---
+import TitleGrowth from '../../components/TitleGrowth.astro';
+import Base from '../../layouts/Base.astro';
+import { getAllPosts } from '../../lib/posts';
+import { ABOUT_EN, NOW_EN, SITE_EN } from '../../data/site-en';
+import { REPOSITORY } from '../../data/site';
+
+const posts = await getAllPosts('en');
+---
+<Base title="About" description={`About ${SITE_EN.author} and ${SITE_EN.title}.`}>
+  <div class="profile-page">
+    <div class="container profile-grid">
+      <aside class="profile-rail">
+        <div class="profile-mark">H</div>
+        <span class="section-kicker">ABOUT THE AUTHOR</span>
+        <h1 aria-label={SITE_EN.author}><TitleGrowth text={SITE_EN.author} /></h1>
+        <p class="profile-role">{ABOUT_EN.role}</p>
+        <p class="profile-intro">{ABOUT_EN.intro}</p>
+        <div class="profile-links">
+          <a class="profile-email" href={REPOSITORY}>Original repository <span aria-hidden="true">↗</span></a>
+          <a href="/en/feed.xml">RSS <span>↗</span></a>
+          <a href="/en/now/">Now <span>↗</span></a>
+        </div>
+        <div class="profile-now"><span>NOW · {NOW_EN.updated}</span><p>{NOW_EN.items[0].text}</p></div>
+      </aside>
+      <article class="profile-content prose">
+        <div class="profile-stats">
+          <div><b>{posts.length}</b><span>articles</span></div>
+          <div><b>Astro</b><span>static build</span></div>
+          <div><b>RSS</b><span>open feeds</span></div>
+        </div>
+        <h2>About this space</h2>
+        {ABOUT_EN.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+        <h2>What you can read here</h2>
+        <ul>{ABOUT_EN.topics.map((topic) => <li><strong>{topic.name}</strong>: {topic.text}</li>)}</ul>
+        <h2>The site itself</h2>
+        <p>{ABOUT_EN.blogText}</p>
+        <blockquote>{ABOUT_EN.quote}</blockquote>
+        <div class="profile-signoff"><span>Original work: {SITE_EN.author} · {NOW_EN.updated}</span><a class="profile-email" href={REPOSITORY}>Original repository <span aria-hidden="true">↗</span></a></div>
+      </article>
+    </div>
+  </div>
+</Base>

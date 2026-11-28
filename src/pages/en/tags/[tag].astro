@@ -1,0 +1,34 @@
+---
+import TitleGrowth from '../../../components/TitleGrowth.astro';
+import Base from '../../../layouts/Base.astro';
+import EditorialCard from '../../../components/EditorialCard.astro';
+import { getAllPosts } from '../../../lib/posts';
+import { tagFromSlug, tagLabel, tagSlug } from '../../../i18n';
+
+export async function getStaticPaths() {
+  const posts = await getAllPosts('en');
+  const tags = new Set<string>();
+  posts.forEach((post) => post.data.tags.forEach((tag) => tags.add(tag)));
+  return [...tags].map((tag) => ({ params: { tag: tagSlug(tag) }, props: { tag } }));
+}
+
+const { tag } = Astro.props;
+const allPosts = await getAllPosts('en');
+const posts = allPosts.filter((post) => post.data.tags.includes(tag));
+const label = tagFromSlug(tag) ? tagLabel(tagFromSlug(tag)!, 'en') : tagLabel(tag, 'en');
+---
+<Base title={`Tag · ${label}`} description={`All writing tagged ${label}.`}>
+  <div class="collection-page">
+    <div class="container">
+      <header class="collection-hero">
+        <span class="section-kicker">TAG · {posts.length} ARTICLES</span>
+        <h1 aria-label={`#${label}`}><TitleGrowth text={`#${label}`} /></h1>
+        <p>{posts.length} pieces connected by “{label}”.</p>
+      </header>
+      <div class="editorial-list collection-list">
+        {posts.map((post) => <EditorialCard post={post} index={allPosts.findIndex((item) => item.id === post.id)} />)}
+      </div>
+      <a class="back-link" href="/en/tags/">← Browse all tags</a>
+    </div>
+  </div>
+</Base>

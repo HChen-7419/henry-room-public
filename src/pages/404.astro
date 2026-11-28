@@ -1,0 +1,64 @@
+---
+import TitleGrowth from '../components/TitleGrowth.astro';
+import Base from '../layouts/Base.astro';
+import { getAllPosts, formatDate } from '../lib/posts';
+import notFoundStyles from '../styles/not-found.css?url&no-inline';
+
+const recentPosts = (await getAllPosts()).slice(0, 3);
+---
+<Base title="页面未找到" description="这一页暂时走丢了。回到 Henry 的空间，继续发现值得记录的事。" noindex hideProgress>
+  <link slot="head" rel="stylesheet" href={notFoundStyles} />
+  <div class="not-found-page">
+    <div class="container">
+      <section class="not-found-hero" aria-labelledby="not-found-title">
+        <div class="not-found-copy">
+          <span class="section-kicker">404 · PAGE NOT FOUND</span>
+          <h1 id="not-found-title" aria-label="这一页，暂时走丢了。"><TitleGrowth text={"这一页，\n暂时走丢了。"} /></h1>
+          <p class="not-found-description">也许地址有一点偏差，<br />也许这一页已经搬去了别处。没关系，空间还在，故事也在继续。</p>
+          <div class="not-found-actions">
+            <a class="btn btn-primary" href="/">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 5-7 7 7 7M5 12h14" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              回到首页
+            </a>
+            <a class="not-found-browse" href="/articles/">浏览文章 <span aria-hidden="true">↗</span></a>
+          </div>
+          <a class="not-found-archive" href="/archive/">想找一篇旧文章？试试时间归档 <span aria-hidden="true">→</span></a>
+        </div>
+
+        <div class="not-found-art" aria-hidden="true">
+          <div class="not-found-art-caption"><span>HENRY'S ROOM</span><span>THE MISSING PAGE</span></div>
+          <svg class="not-found-sheet" viewBox="0 0 400 360" fill="none">
+            <path class="not-found-sheet-back" d="M102 44h178a14 14 0 0 1 14 14v258H102a14 14 0 0 1-14-14V58a14 14 0 0 1 14-14Z" />
+            <path class="not-found-sheet-front" d="M121 27h128l65 65v213a14 14 0 0 1-14 14H121a14 14 0 0 1-14-14V41a14 14 0 0 1 14-14Z" />
+            <path class="not-found-fold" d="M249 28v50a14 14 0 0 0 14 14h50" stroke-width="1.5" stroke-linejoin="round" />
+            <path class="not-found-rule" d="M142 125h133M142 137h87M142 271h90" stroke-width="2" stroke-linecap="round" />
+            <text x="207" y="238" text-anchor="middle">404</text>
+            <path class="not-found-dash" d="M318 193h39M338 174v39M58 259h25M70 247v25" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+          <span class="not-found-art-footer">留一点空白，换一个方向。</span>
+        </div>
+      </section>
+
+      {recentPosts.length > 0 && (
+        <section class="not-found-reading" aria-labelledby="not-found-reading-title">
+          <header>
+            <div>
+              <span class="section-kicker">KEEP READING</span>
+              <h2 id="not-found-reading-title">不妨，从这里继续。</h2>
+            </div>
+            <span class="not-found-reading-note">最近写下的几篇文字</span>
+          </header>
+          <div class="not-found-recent">
+            {recentPosts.map((post) => (
+              <a class="not-found-post" href={`/blog/${post.id}/`}>
+                <div class="not-found-post-meta"><span>{post.data.category}</span><time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time></div>
+                <h3>{post.data.title}</h3>
+                <span class="not-found-post-link">读这篇 <span aria-hidden="true">↗</span></span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  </div>
+</Base>

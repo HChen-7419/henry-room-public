@@ -1,0 +1,32 @@
+---
+import TitleGrowth from '../../../components/TitleGrowth.astro';
+import Base from '../../../layouts/Base.astro';
+import EditorialCard from '../../../components/EditorialCard.astro';
+import { getAllPosts } from '../../../lib/posts';
+import { collectionPosts } from '../../../lib/collections';
+import { COLLECTIONS_EN } from '../../../data/site-en';
+
+export async function getStaticPaths() {
+  return COLLECTIONS_EN.map((collection) => ({ params: { slug: collection.slug }, props: { collection } }));
+}
+const { collection } = Astro.props;
+const allPosts = await getAllPosts('en');
+const posts = collectionPosts(allPosts, collection);
+---
+<Base title={collection.title} description={collection.description}>
+  <div class="collection-page">
+    <div class="container">
+      <header class="collection-hero">
+        <span class="section-kicker">{collection.kicker} COLLECTION</span>
+        <h1 aria-label={collection.title}><TitleGrowth text={collection.title} /></h1>
+        <p>{collection.description}</p>
+        <span class="collection-count">{posts.length} articles</span>
+      </header>
+      <div class="editorial-list collection-list">
+        {posts.map((post) => <EditorialCard post={post} index={allPosts.findIndex((item) => item.id === post.id)} />)}
+      </div>
+      {posts.length === 0 && <p class="ed-empty">This thread is waiting for its first piece.</p>}
+      <a class="back-link" href="/en/">← Back home</a>
+    </div>
+  </div>
+</Base>

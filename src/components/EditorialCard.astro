@@ -1,0 +1,26 @@
+---
+import type { Post } from '../lib/posts';
+import { formatDate, postHref, postLocale, readingMinutesBody } from '../lib/posts';
+import ArticleCover from './ArticleCover.astro';
+import { categoryLabel, COPY, tagLabel } from '../i18n';
+
+interface Props {
+  post: Post;
+  index: number;
+}
+
+const { post, index } = Astro.props;
+const locale = postLocale(post);
+const copy = COPY[locale];
+const mins = readingMinutesBody(post.body || '', locale);
+---
+<a class="ed-card" href={postHref(post)} data-category={post.data.category}>
+  <ArticleCover post={post} index={index} variant="thumb" class="ed-cover" />
+  <span class="ed-copy">
+    <span class="ed-meta">{categoryLabel(post.data.category, locale)} · {formatDate(post.data.pubDate, locale)} · {mins} {copy.minutesRead}</span>
+    <span class="ed-title">{post.data.title}</span>
+    <span class="ed-desc">{post.data.description}</span>
+    <span class="ed-tags">{post.data.tags.slice(0, 3).map((tag) => `#${tagLabel(tag, locale)}`).join('  ')}</span>
+  </span>
+  <span class="ed-arrow" aria-hidden="true">↗</span>
+</a>

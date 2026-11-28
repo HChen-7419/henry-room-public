@@ -1,0 +1,66 @@
+---
+import TitleGrowth from '../../components/TitleGrowth.astro';
+import Base from '../../layouts/Base.astro';
+import { getAllPosts, formatDate } from '../../lib/posts';
+import { categoryLabel, localeFromPath } from '../../i18n';
+
+const locale = localeFromPath(Astro.url.pathname);
+const posts = await getAllPosts('en');
+const byYear = new Map<number, Map<string, typeof posts>>();
+for (const post of posts) {
+  const year = post.data.pubDate.getFullYear();
+  const month = `${year}-${String(post.data.pubDate.getMonth() + 1).padStart(2, '0')}`;
+  if (!byYear.has(year)) byYear.set(year, new Map());
+  const months = byYear.get(year)!;
+  if (!months.has(month)) months.set(month, []);
+  months.get(month)!.push(post);
+}
+const years = [...byYear.keys()].sort((a, b) => b - a);
+const lastDate = posts[0] ? formatDate(posts[0].data.pubDate, locale) : '';
+---
+<Base title="Archive" description="Browse every article by date.">
+  <div class="archive-page">
+    <div class="container">
+      <header class="archive-hero">
+        <span class="section-kicker">ARCHIVE · ALL WRITING</span>
+        <h1 aria-label="Archive"><TitleGrowth text="Archive" /></h1>
+        <p>Browse all writing by date. {posts.length} articles, last updated {lastDate}.</p>
+        <div class="archive-tools"><a href="/en/tags/">Browse tags</a><a href="/en/feed.xml">RSS</a></div>
+      </header>
+      <div class="archive-timeline">
+        {years.map((year, yearIndex) => {
+          const months = byYear.get(year)!;
+          const monthKeys = [...months.keys()].sort((a, b) => b.localeCompare(a));
+          return (
+            <div class="archive-year">
+              <button class="year-toggle" aria-expanded={yearIndex === 0}>
+                <span class="year-arrow">{yearIndex === 0 ? '▾' : '▸'}</span>
+                <span class="year-name">{year}</span>
+                <span class="year-count">{[...months.values()].reduce((sum, items) => sum + items.length, 0)} articles</span>
+              </button>
+              <div class="year-body" hidden={yearIndex !== 0}>
+                {monthKeys.map((month) => {
+                  const [, number] = month.split('-');
+                  return (
+                    <div class="month-block">
+                      <h2><span>{String(Number(number)).padStart(2, '0')}</span> / {year}</h2>
+                      <ul>
+                        {months.get(month)!.map((post) => (
+                          <li><a href={`/en/blog/${post.data.translationKey || post.id.replace(/^en\//, '')}/`}>
+                            <span class="archive-title">{post.data.title}</span>
+                            <span class="archive-cat">{categoryLabel(post.data.category, locale)}</span>
+                            <span class="date">{formatDate(post.data.pubDate, locale)}</span>
+                          </a></li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+</Base>

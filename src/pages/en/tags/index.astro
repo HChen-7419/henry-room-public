@@ -1,0 +1,33 @@
+---
+import TitleGrowth from '../../../components/TitleGrowth.astro';
+import Base from '../../../layouts/Base.astro';
+import { getAllPosts } from '../../../lib/posts';
+import { tagLabel, tagSlug } from '../../../i18n';
+
+const posts = await getAllPosts('en');
+const tags = new Map<string, number>();
+for (const post of posts) for (const tag of post.data.tags) tags.set(tag, (tags.get(tag) || 0) + 1);
+const list = [...tags.entries()].sort((a, b) => b[1] - a[1]);
+---
+<Base title="Tags" description="Browse all writing by tag.">
+  <div class="tags-page">
+    <div class="container">
+      <header class="collection-hero tags-hero">
+        <span class="section-kicker">INDEX · TAGS</span>
+        <h1 aria-label="Tags"><TitleGrowth text="Tags" /></h1>
+        <p>{list.length} tags. Follow a keyword to find the threads that continue beyond a single piece.</p>
+      </header>
+      <div class="tag-cloud">
+        {list.map(([tag, count]) => <a href={`/en/tags/${tagSlug(tag)}/`}><span>#{tagLabel(tag, 'en')}</span><b>{count}</b></a>)}
+      </div>
+      <a class="back-link" href="/en/archive/">← Back to archive</a>
+    </div>
+  </div>
+</Base>
+<style>
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .tag-cloud a { transition: transform 650ms cubic-bezier(.16,1,.3,1), color 180ms, background-color 180ms; }
+    .tag-cloud a.magnet-active { transition-duration: 140ms; }
+    .tag-cloud a:active { transition-duration: 120ms; }
+  }
+</style>

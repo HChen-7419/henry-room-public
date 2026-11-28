@@ -1,0 +1,154 @@
+---
+import Base from '../../layouts/Base.astro';
+import EditorialCard from '../../components/EditorialCard.astro';
+import ArticleCover from '../../components/ArticleCover.astro';
+import { getAllPosts, countCharsBody, formatDate, postKey, readingMinutesBody } from '../../lib/posts';
+import { collectionPosts } from '../../lib/collections';
+import { COLLECTIONS_EN, COLLECTIONS_SECTION_EN, FEATURED_POST_EN, HERO_EN, HOME_STATUS_EN, NOW_EN } from '../../data/site-en';
+import { CATEGORIES } from '../../data/site';
+import homeStyles from '../../styles/home.css?url&no-inline';
+import introStyles from '../../styles/home-intro.css?url&no-inline';
+import introScript from '../../scripts/home-intro.js?raw';
+import { recentWriting } from '../../lib/article-browser.mjs';
+import { articleIssue } from '../../lib/article-issue';
+import { categoryLabel, tagLabel } from '../../i18n';
+
+const posts = await getAllPosts('en');
+const featured = posts.find((post) => postKey(post) === FEATURED_POST_EN) || posts[0];
+const recent = recentWriting(posts, featured ? postKey(featured) : '');
+const featuredIndex = featured ? posts.findIndex((post) => post.id === featured.id) : -1;
+const present = CATEGORIES.filter((category) => category === '全部' || recent.some((post) => post.data.category === category));
+const cats = [...new Set(posts.map((post) => post.data.category))];
+const totalChars = posts.reduce((sum, post) => sum + countCharsBody(post.body || '', 'en'), 0);
+const lastDate = posts[0] ? formatDate(posts[0].data.pubDate, 'en') : '';
+const featuredMins = featured ? readingMinutesBody(featured.body || '', 'en') : 0;
+const collections = COLLECTIONS_EN
+  .map((collection) => ({ ...collection, posts: collectionPosts(posts, collection) }))
+  .filter((collection) => collection.posts.length > 0);
+---
+<Base title="Home" description="Technology, design, life, and notes on getting better.">
+  <link slot="head" rel="stylesheet" href={homeStyles} />
+  <link slot="head" rel="stylesheet" href={introStyles} />
+  <script slot="head" is:inline set:html={introScript} />
+  <div class="home-page">
+    <header class="hero editorial-hero">
+      <div class="container">
+        <div class="hero-stage">
+          <span class="eyebrow">{HERO_EN.eyebrow}</span>
+          <h1><span class="hero-ink">{HERO_EN.title}</span></h1>
+          <p>{HERO_EN.subtitle}</p>
+          <div class="hero-meta-row" aria-label="Site overview">
+            <span><i class="status-dot"></i>Updated {lastDate}</span>
+            <span>{posts.length} articles</span>
+            <span>{HOME_STATUS_EN.location}</span>
+          </div>
+          <nav class="home-intro-links" aria-label="Start reading">
+            <a href="#writing">Recent writing <span aria-hidden="true">↓</span></a>
+            <a href="/en/articles/">Browse all writing <span aria-hidden="true">↗</span></a>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    {featured && (
+      <section class="feature-section">
+        <div class="container">
+          <div class="section-line reveal">
+            <span>01 · FEATURED READING</span>
+            <span>NO. {String(articleIssue(postKey(featured))).padStart(2, '0')}</span>
+          </div>
+          <a class="feature-story reveal" href={`/en/blog/${postKey(featured)}/`}>
+            <div class="feature-copy">
+              <span class="feature-cat">{categoryLabel(featured.data.category, 'en')}</span>
+              <h2 class:list={['feature-title', { 'is-long': featured.data.title.length > 48, 'is-very-long': featured.data.title.length > 72 }]}>{featured.data.title}</h2>
+              <p>{featured.data.description}</p>
+              <div class="feature-meta">
+                <span>{formatDate(featured.data.pubDate, 'en')}</span>
+                <span>{featuredMins} min read</span>
+                <span>{featured.data.tags.slice(0, 2).map((tag) => `#${tagLabel(tag, 'en')}`).join(' ')}</span>
+              </div>
+              <span class="text-link">Read article <span aria-hidden="true">↗</span></span>
+            </div>
+            <ArticleCover post={featured} index={featuredIndex} variant="feature" class="feature-art" />
+          </a>
+        </div>
+      </section>
+    )}
+
+    <section class="recent-section" id="writing">
+      <div class="container">
+        <div class="section-head editorial-head">
+          <div class="heading-lockup">
+            <span class="section-no">02</span>
+            <div>
+              <span class="section-kicker">RECENT WRITING</span>
+              <h2>Recent writing</h2>
+              <span class="home-heading-note">The latest ten pieces outside the featured article.</span>
+            </div>
+          </div>
+          <div class="filters">
+            {present.map((category) => (
+              <button class:list={['filter-chip', { active: category === '全部' }]} data-filter={category} aria-pressed={category === '全部'}>{category === '全部' ? 'All' : categoryLabel(category, 'en')}</button>
+            ))}
+          </div>
+        </div>
+        <p id="writing-filter-status" class="sr-only" role="status" aria-live="polite"></p>
+        <div class="editorial-list" id="cards">
+          {recent.map((post) => <EditorialCard post={post} index={posts.findIndex((item) => item.id === post.id)} />)}
+        </div>
+        {recent.length === 0 && <p class="ed-empty">The next piece is on its way.</p>}
+        <a class="home-archive-link" href="/en/articles/">
+          <span>Continue to all {posts.length} articles</span>
+          <span aria-hidden="true">Browse writing ↗</span>
+        </a>
+      </div>
+    </section>
+
+    <div class="container home-notebook">
+      <section class="collections-section">
+        <div class="section-head editorial-head">
+          <div class="heading-lockup">
+            <span class="section-no">03</span>
+            <div><span class="section-kicker">THREADS</span><h2>{COLLECTIONS_SECTION_EN.title}</h2></div>
+          </div>
+          <p class="section-note">{COLLECTIONS_SECTION_EN.note}</p>
+        </div>
+        <div class="collection-grid">
+          {collections.map((collection, index) => (
+            <a class={`collection-card collection-${(index % 3) + 1}`} href={`/en/collections/${collection.slug}/`}>
+              <span class="collection-kicker">{collection.kicker}</span>
+              <span class="collection-title">{collection.title}</span>
+              <span class="collection-desc">{collection.description}</span>
+              <span class="collection-foot"><span>{collection.posts.length} articles</span><span aria-hidden="true">↗</span></span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section class="now-home">
+        <div class="now-panel reveal">
+          <div class="now-copy">
+            <span class="section-kicker">NOW · {NOW_EN.updated}</span>
+            <h2>What I'm doing now</h2>
+            <p>{NOW_EN.intro}</p>
+            <a class="text-link" href="/en/now/">View the Now page <span aria-hidden="true">↗</span></a>
+          </div>
+          <ul class="now-list">
+            {NOW_EN.items.map((item) => <li><span>{item.label}</span><p>{item.text}</p></li>)}
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <section class="metrics-section">
+      <div class="container">
+        <div class="metrics-row">
+          <div class="metric"><b data-count={posts.length}>{posts.length}</b><span>articles</span></div>
+          <div class="metric"><b data-count={cats.length}>{cats.length}</b><span>categories</span></div>
+          <div class="metric"><b data-count={totalChars}>{totalChars}</b><span>words</span></div>
+          <div class="metric metric-wide"><b>{lastDate}</b><span>last updated</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>

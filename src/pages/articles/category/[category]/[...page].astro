@@ -1,0 +1,15 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ArticleBrowser from '../../../../components/ArticleBrowser.astro';
+import { getAllPosts } from '../../../../lib/posts';
+import { ARTICLE_PAGE_SIZE, articleCategories, articleCategoryKey } from '../../../../lib/article-browser.mjs';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const posts = await getAllPosts();
+  return articleCategories(posts).flatMap((category) => paginate(
+    posts.filter(post => post.data.category === category),
+    { pageSize: ARTICLE_PAGE_SIZE, params: { category: articleCategoryKey(category) }, props: { category } },
+  ));
+}) satisfies GetStaticPaths;
+---
+<ArticleBrowser {...Astro.props} />
