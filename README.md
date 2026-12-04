@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://docs.098555.xyz/room/">查看项目文档 →</a></strong><br>
+  <a href="https://docs.098555.xyz/room/"><img src=".github/assets/readme-docs-button.svg" width="230" height="55" alt="查看项目文档"></a><br>
   <sub>安装、配置与部署教程统一在文档站维护。</sub>
 </p>
 
